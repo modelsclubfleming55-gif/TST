@@ -270,11 +270,22 @@
     </main>
 </div>
 
+<script>
+    // Filet de sécurité : si le programme principal ne se charge pas, on l'explique au lieu de recharger la page.
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+        if (!window.__membresReady) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            document.getElementById('login-error').textContent =
+                "La page n'a pas fini de se charger. Rechargez-la (actualisation forcée) et réessayez.";
+        }
+    }, true);
+</script>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
     import { getDatabase, ref, set, onValue, remove, get, push } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
-    import { initNotifications } from "./notifications.js";
+    window.__membresReady = true;
 
     const firebaseConfig = {
         apiKey: "AIzaSyCKX6fHMUwm-PB2Xa0fgXB1bOTLYaWCUj0",
@@ -295,11 +306,19 @@
     let latestIndoorData = null, clubEvents = {}, showAllWeekends = false;
     let manualSeason = null; // choix manuel valable pour cette visite uniquement
 
-    const notifications = initNotifications({
-        db, ref, onValue,
-        getUid: () => currentUser ? currentUser.uid : null,
-        getName: () => currentUser ? (currentUser.displayName || currentUser.email) : '',
-        container: $('notif-box')
+    // Les notifications sont facultatives : si le fichier est absent, la connexion fonctionne quand même.
+    let notifications = { start() {}, stop() {} };
+    import('./notifications.js').then((m) => {
+        notifications = m.initNotifications({
+            db, ref, onValue,
+            getUid: () => currentUser ? currentUser.uid : null,
+            getName: () => currentUser ? (currentUser.displayName || currentUser.email) : '',
+            container: $('notif-box')
+        });
+        if (currentUser) notifications.start();
+    }).catch((err) => {
+        console.error('Notifications indisponibles :', err);
+        $('card-notif').classList.add('hidden');
     });
 
     // ===================== SAISON =====================
@@ -609,7 +628,19 @@
         $('login-error').textContent = '';
         $('btn-login').disabled = true;
         signInWithEmailAndPassword(auth, $('login-email').value.trim(), $('login-password').value)
-            .catch(() => { $('login-error').textContent = 'E-mail ou mot de passe incorrect.'; })
+            .catch((err) => {
+                const code = (err && err.code) || '';
+                const msgs = {
+                    'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
+                    'auth/wrong-password': 'E-mail ou mot de passe incorrect.',
+                    'auth/user-not-found': 'E-mail ou mot de passe incorrect.',
+                    'auth/invalid-email': 'Adresse e-mail invalide.',
+                    'auth/too-many-requests': 'Trop de tentatives. Patientez quelques minutes puis réessayez.',
+                    'auth/network-request-failed': 'Connexion Internet impossible. Vérifiez votre réseau.',
+                    'auth/user-disabled': 'Ce compte est désactivé. Contactez le président.'
+                };
+                $('login-error').textContent = msgs[code] || ('Connexion impossible (' + (code || 'erreur inconnue') + ').');
+            })
             .finally(() => { $('btn-login').disabled = false; });
     });
     $('btn-logout').addEventListener('click', () => signOut(auth));

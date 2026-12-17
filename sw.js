@@ -13,7 +13,7 @@ const ASSETS_TO_CACHE = [
     './images/logo.jpg',
     './images/icon-192.png',
     './images/icon-512.png',
-    './images/ecolage.png',
+    './images/ecolage.jpg',
     './images/entraide.jpg',
     './images/sallegri.jpg',
     './images/sallevannier.jpg',

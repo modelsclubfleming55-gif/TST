@@ -1,10 +1,13 @@
 // Nom du cache (incrémentez v1, v2, etc. lors de modifications majeures)
-const CACHE_NAME = 'aero-club-v12'; 
+const CACHE_NAME = 'aero-club-v14';
 
 // Liste des fichiers à mettre en cache pour le mode hors-ligne
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
+    './site.css',
+    './membres.html',
+    './notifications.js',
     './style.css',
     './manifest.json',
     './images/logo.jpg',
@@ -59,16 +62,30 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// 3. Événement FETCH : Intercepter uniquement les ressources locales
+// 3. Événement FETCH : réseau d'abord (pages toujours à jour), cache en secours hors-ligne
 self.addEventListener('fetch', (event) => {
-    // On ne gère que les requêtes vers nos propres fichiers (statiques)
-    if (event.request.url.startsWith(self.location.origin)) {
-        event.respondWith(
-            caches.match(event.request)
-                .then((response) => {
-                    return response || fetch(event.request);
-                })
-        );
-    }
-    // Les requêtes Firebase et OpenWeather passent directement par le réseau sans interférence
+    if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
+    event.respondWith(
+        fetch(event.request)
+            .then((response) => {
+                const copy = response.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                return response;
+            })
+            .catch(() => caches.match(event.request))
+    );
+    // Les requêtes Firebase et OpenWeather (autres origines) passent directement par le réseau
+});
+
+// 4. Clic sur une notification : ouvre (ou ramène au premier plan) le site
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+            for (const client of list) {
+                if ('focus' in client) return client.focus();
+            }
+            return self.clients.openWindow('./');
+        })
+    );
 });

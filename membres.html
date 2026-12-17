@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14212E">
+    <title>Espace membres | Model's Club Fleming</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css">
+    <style>
+        /* ---- Connexion ---- */
+        #login-view { min-height: 100vh; background: var(--navy); display: flex; flex-direction: column; }
+        #login-view .top { padding: 40px 24px 28px; color: #fff; max-width: 520px; width: 100%; margin: 0 auto; }
+        #login-view .top h1 { font-size: 30px; margin-top: 16px; }
+        #login-view .top p { color: #AFC0D0; margin-top: 6px; }
+        #login-view .sheet { flex: 1; background: #fff; border-radius: 24px 24px 0 0; padding: 28px 24px 40px; }
+        #login-view .sheet > div { max-width: 472px; margin: 0 auto; }
+        #login-error { color: var(--red); font-size: 14px; margin: 0 0 12px; min-height: 18px; }
+        .brief { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+        .brief h2 { font-size: 18px; }
+        .brief .box { background: var(--bg); border-radius: 12px; padding: 14px; line-height: 1.6; }
+
+        /* ---- Application ---- */
+        .app-header { background: var(--navy); color: #fff; }
+        .app-header .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+        .app-header .who { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+        .app-header .who button { background: transparent; border: 1px solid #4A6178; color: #fff; border-radius: 20px; min-height: 40px; padding: 0 14px; cursor: pointer; font-size: 13px; }
+        .app-main { padding-top: 28px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 22px; }
+        .greet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+        .greet h1 { font-size: 32px; font-weight: 700; }
+        .greet p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+        .seg-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        .seg-wrap small { font-size: 12px; color: var(--muted); }
+        .seg { display: inline-flex; padding: 4px; background: #fff; border: 1px solid #C9D4DF; border-radius: 24px; }
+        .seg button { min-height: 40px; padding: 0 20px; border: none; border-radius: 20px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+        .seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+        .app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+        .app-grid > .card { min-width: 0; }
+        #card-indoor { order: 2; grid-column: span 1; }
+        #card-terrain { order: 2; grid-column: span 1; }
+        body[data-season="indoor"] #card-indoor { order: 1; grid-column: span 2; }
+        body[data-season="terrain"] #card-terrain { order: 1; grid-column: span 2; }
+        #card-events { order: 3; } #card-docs { order: 4; } #card-notif { order: 5; } #admin-panel { order: 6; grid-column: 1 / -1; border-left: 5px solid #C9442F; }
+
+        /* Carte réduite : on masque le détail et on propose de l'ouvrir */
+        .more-btn { display: none; margin-top: 10px; background: none; border: none; color: var(--blue); font-weight: 600; font-size: 14px; min-height: 44px; cursor: pointer; padding: 0; }
+        .compact-note { display: none; font-size: 15px; }
+        body[data-season="indoor"] #card-terrain .more-btn,
+        body[data-season="terrain"] #card-indoor .more-btn { display: inline-flex; align-items: center; }
+        body[data-season="indoor"] #card-terrain:not(.open) .detail,
+        body[data-season="terrain"] #card-indoor:not(.open) .detail { display: none; }
+        body[data-season="terrain"] #card-indoor:not(.open) .compact-note { display: block; }
+
+        /* Terrain réduit (saison indoor) : carte sombre */
+        body[data-season="indoor"] #card-terrain { background: var(--navy); color: #fff; border-color: var(--navy); }
+        body[data-season="indoor"] #card-terrain .eyebrow { color: #AFC0D0; }
+        body[data-season="indoor"] #card-terrain .muted { color: #C5D2DE; }
+        body[data-season="indoor"] #card-terrain .more-btn { color: #7FC0F2; }
+        body[data-season="indoor"] #card-terrain #presence-btn:not(.out) { background: var(--sky); color: #08202F; }
+        body[data-season="indoor"] #card-terrain .status-row { background: var(--navy-2); }
+
+        .muted { color: var(--muted); }
+        .weather-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 14px; }
+        .temp { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; }
+        body[data-season="terrain"] .temp { font-size: 52px; }
+        .flight-badge { padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 600; background: var(--green-bg); color: var(--green-ink); }
+        .flight-badge.mid { background: var(--amber-bg); color: var(--amber-ink); }
+        .flight-badge.bad { background: #FBDDD7; color: var(--red); }
+        .status-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-weight: 600; margin-bottom: 14px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; background: #1E7A46; flex: none; }
+        .status-row.mowing { background: var(--amber-bg); color: var(--amber-ink); }
+        .status-row.mowing .dot { background: #E08A1E; }
+        body[data-season="indoor"] #card-terrain .status-row.mowing { color: #FFD9A8; background: #5A3A12; }
+        #members-list { list-style: none; margin: 14px 0 0; padding: 0; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+        .detail { margin-top: 16px; padding-top: 16px; border-top: 1px dashed #C9D4DF; display: flex; flex-direction: column; gap: 12px; }
+        details.log { background: var(--bg); border-radius: 10px; padding: 10px 12px; color: var(--ink); }
+        details.log summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--blue); min-height: 32px; display: flex; align-items: center; }
+        #mowing-log-list { list-style: none; padding: 0; margin: 8px 0 0; font-size: 13px; max-height: 150px; overflow-y: auto; }
+        #mowing-log-list li { padding: 6px 0; border-bottom: 1px solid #DCE3EA; }
+
+        .indoor-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
+        .indoor-head h2 { font-size: 24px; }
+        .keys { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--bg); font-size: 14px; font-weight: 600; cursor: pointer; }
+        .keys input { width: 18px; height: 18px; margin: 0; }
+        .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+        .row .d { flex: 0 0 120px; font-weight: 600; font-size: 15px; }
+        .row .d small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+        .row .who { flex: 1 1 200px; min-width: 0; }
+        .row .who .none { color: var(--muted); font-style: italic; font-size: 13px; }
+        .row .who .blocked { color: #C0392B; font-weight: 700; font-size: 14px; }
+        .row .who .interclub { color: #7B3FA0; font-weight: 700; font-size: 13px; margin-top: 4px; }
+        .row .act .btn { min-height: 44px; font-size: 14px; padding: 0 18px; }
+        .link-btn { background: none; border: none; color: var(--blue); font-weight: 600; font-size: 14px; min-height: 44px; cursor: pointer; padding: 0; }
+
+        .ev { display: flex; gap: 14px; align-items: center; margin-top: 14px; font-size: 15px; }
+        .ev small { color: var(--muted); display: block; font-size: 13px; }
+        .doc { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: var(--ink); font-size: 15px; border-top: 1px solid #EEF2F6; }
+        .doc:first-of-type { border-top: none; }
+        .doc svg { flex: none; }
+        #docs-more summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--blue); min-height: 44px; display: flex; align-items: center; }
+        .admin-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+        .admin-row > * { flex: 0 1 auto; }
+        #admin-events-list { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px; }
+        #admin-events-list li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+
+        @media (max-width: 900px) {
+            .app-grid { grid-template-columns: minmax(0, 1fr); }
+            body[data-season] #card-indoor, body[data-season] #card-terrain { grid-column: span 1; }
+            .seg-wrap { align-items: flex-start; }
+            .greet h1 { font-size: 28px; }
+        }
+    </style>
+</head>
+<body data-season="indoor">
+
+<!-- ================= CONNEXION ================= -->
+<div id="login-view">
+    <div class="top">
+        <span class="brand" style="font-size:16px"><span class="mark" style="width:48px;height:48px;border-radius:14px;background:var(--sky);display:flex;align-items:center;justify-content:center">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span></span>
+        <h1>Model's Club Fleming</h1>
+        <p>Espace réservé aux membres</p>
+    </div>
+    <div class="sheet">
+        <div>
+            <form id="login-form" novalidate>
+                <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="email" required></div>
+                <div class="field"><label for="login-password">Mot de passe</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+                <p id="login-error" role="alert"></p>
+                <button type="submit" class="btn block" id="btn-login" style="min-height:52px;font-size:16px">Se connecter</button>
+            </form>
+            <section class="brief" aria-label="Le club en bref">
+                <h2>Le club en bref</h2>
+                <p>Association d'aéromodélisme fondée en 1988, affiliée à la Fédération Française d'Aéromodélisme.</p>
+                <div class="box">
+                    <strong>Terrain de vol</strong> : Thierville-sur-Meuse<br>
+                    <strong>Salle de construction</strong> : quartier Gribeauval, Thierville-sur-Meuse<br>
+                    <strong>Salle indoor</strong> : salle Vannier, Verdun
+                </div>
+                <p>Pas encore membre ? Contactez Benoit Chaumet, président : <a href="tel:0607812295">06 07 81 22 95</a> ou <a href="mailto:models.club.fleming55@gmail.com">par e-mail</a>.</p>
+                <a href="./" style="min-height:44px;display:inline-flex;align-items:center;font-weight:600">← Retour au site du club</a>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- ================= APPLICATION ================= -->
+<div id="app-view" class="hidden">
+    <div class="app-header">
+        <header class="container bar">
+            <a class="brand" href="./">
+                <span class="mark">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                </span>
+                MC Fleming
+            </a>
+            <div class="who">
+                <span id="user-display-name"></span>
+                <button type="button" id="btn-logout">Déconnexion</button>
+            </div>
+        </header>
+    </div>
+
+    <main class="container app-main">
+        <div class="greet">
+            <div>
+                <h1 id="greeting">Bonjour</h1>
+                <p id="date-text"></p>
+            </div>
+            <div class="seg-wrap">
+                <div class="seg" role="group" aria-label="Saison affichée">
+                    <button type="button" id="seg-indoor" aria-pressed="true">Indoor</button>
+                    <button type="button" id="seg-terrain" aria-pressed="false">Terrain</button>
+                </div>
+                <small id="season-note"></small>
+            </div>
+        </div>
+
+        <div class="app-grid">
+
+            <!-- INDOOR -->
+            <section id="card-indoor" class="card" aria-label="Vols indoor">
+                <div class="indoor-head">
+                    <div>
+                        <h2>Vols indoor</h2>
+                        <p class="muted" style="font-size:14px;margin-top:4px">Salle Vannier, Verdun · samedi et dimanche, 14h à 18h</p>
+                    </div>
+                </div>
+                <p class="compact-note" style="margin-top:10px">La saison indoor va d'octobre à mars.</p>
+                <div class="detail" style="border-top:none;padding-top:0;margin-top:14px">
+                    <label class="keys"><input type="checkbox" id="has-keys-checkbox"> J'ai les clés de la salle</label>
+                    <div id="indoor-list"></div>
+                    <button type="button" class="link-btn" id="indoor-more" style="align-self:flex-start">Voir les week-ends suivants</button>
+                </div>
+                <button type="button" class="more-btn" data-target="card-indoor">Voir les inscriptions</button>
+            </section>
+
+            <!-- TERRAIN -->
+            <section id="card-terrain" class="card" aria-label="Terrain">
+                <div class="eyebrow">Terrain · Thierville-sur-Meuse</div>
+                <div class="weather-row" id="weather-row">
+                    <div style="display:flex;align-items:baseline;gap:10px">
+                        <span class="temp" id="weather-temp">--°C</span>
+                        <span class="muted" id="weather-wind">vent -- km/h</span>
+                    </div>
+                    <span class="flight-badge" id="flight-status">Analyse…</span>
+                </div>
+                <div class="status-row" id="piste-row"><span class="dot"></span><span id="piste-text">Piste libre</span></div>
+                <button type="button" id="presence-btn" class="btn block" style="min-height:52px;font-size:16px">Je vais au terrain</button>
+                <ul id="members-list"><li class="muted">Chargement…</li></ul>
+
+                <div class="detail">
+                    <button type="button" id="mowing-btn" class="btn warn block">Signaler une tonte en cours</button>
+                    <details class="log">
+                        <summary>Journal des tontes</summary>
+                        <ul id="mowing-log-list"><li>Chargement de l'historique…</li></ul>
+                    </details>
+                </div>
+                <button type="button" class="more-btn" data-target="card-terrain">Afficher les détails</button>
+            </section>
+
+            <!-- ÉVÉNEMENTS -->
+            <section id="card-events" class="card" aria-label="À venir">
+                <h2>À venir</h2>
+                <div id="events-list"></div>
+            </section>
+
+            <!-- DOCUMENTS -->
+            <section id="card-docs" class="card" aria-label="Documents">
+                <h2 style="margin-bottom:6px">Documents</h2>
+                <a class="doc" href="documents/novembre 2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Infos club, novembre 2026</a>
+                <a class="doc" href="documents/reglement2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Règlement intérieur</a>
+                <details id="docs-more">
+                    <summary>Tous les documents</summary>
+                    <a class="doc" href="documents/septembre 2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Infos club, septembre 2026</a>
+                    <a class="doc" href="documents/juillet 2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Infos club, juillet 2026</a>
+                    <a class="doc" href="documents/juin 2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Infos club, juin 2026</a>
+                    <a class="doc" href="documents/infos Club Mai 2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Infos club, mai 2026</a>
+                    <a class="doc" href="documents/Assemblée 29 mai 2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Compte rendu de l'AG du 29 mai 2026</a>
+                    <a class="doc" href="documents/air doudou 2026.pdf" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Affiche Air Doudou 2026</a>
+                </details>
+            </section>
+
+            <!-- NOTIFICATIONS -->
+            <section id="card-notif" class="card" aria-label="Notifications">
+                <h2>Notifications</h2>
+                <div id="notif-box"></div>
+            </section>
+
+            <!-- ADMIN -->
+            <section id="admin-panel" class="card hidden" aria-label="Administration">
+                <h2>Administration du club</h2>
+                <p class="muted" style="font-size:14px;margin-top:4px">Ajoutez un jour où la salle indoor est indisponible, ou un interclub. Les membres le voient immédiatement.</p>
+                <div class="admin-row">
+                    <input type="date" id="admin-event-date" aria-label="Date" style="min-height:48px;padding:0 12px;border:1px solid #A9B7C5;border-radius:10px;font-size:16px">
+                    <select id="admin-event-type" aria-label="Type" style="min-height:48px;padding:0 12px;border:1px solid #A9B7C5;border-radius:10px;font-size:16px;background:#fff">
+                        <option value="unavailable">Jour non disponible (indoor)</option>
+                        <option value="interclub">Interclub</option>
+                    </select>
+                    <input type="text" id="admin-event-label" aria-label="Précision" placeholder="Précision (ex : salle fermée, interclub à Étain)" style="flex:1 1 220px;min-height:48px;padding:0 12px;border:1px solid #A9B7C5;border-radius:10px;font-size:16px">
+                    <button type="button" class="btn" id="admin-event-add">Ajouter</button>
+                </div>
+                <h3 style="margin-top:20px;font-size:16px">Jours enregistrés</h3>
+                <ul id="admin-events-list"></ul>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue, remove, get, push } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
+    import { initNotifications } from "./notifications.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCKX6fHMUwm-PB2Xa0fgXB1bOTLYaWCUj0",
+        authDomain: "modelsclubfleming.firebaseapp.com",
+        databaseURL: "https://modelsclubfleming-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "modelsclubfleming",
+        storageBucket: "modelsclubfleming.firebasestorage.app",
+        messagingSenderId: "172176953870",
+        appId: "1:172176953870:web:6e74763041e61fa2f1a25f",
+        measurementId: "G-6VKLW4BTE5"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    const $ = (id) => document.getElementById(id);
+    let currentUser = null, isAdmin = false, amIPresent = false, isMowing = false;
+    let latestIndoorData = null, clubEvents = {}, showAllWeekends = false;
+    let manualSeason = null; // choix manuel valable pour cette visite uniquement
+
+    const notifications = initNotifications({
+        db, ref, onValue,
+        getUid: () => currentUser ? currentUser.uid : null,
+        getName: () => currentUser ? (currentUser.displayName || currentUser.email) : '',
+        container: $('notif-box')
+    });
+
+    // ===================== SAISON =====================
+    // Octobre à mars : indoor. Avril à septembre : terrain.
+    function seasonAuto() {
+        const m = new Date().getMonth();
+        return (m >= 9 || m <= 2) ? 'indoor' : 'terrain';
+    }
+    function applySeason() {
+        const s = manualSeason || seasonAuto();
+        document.body.dataset.season = s;
+        $('seg-indoor').setAttribute('aria-pressed', String(s === 'indoor'));
+        $('seg-terrain').setAttribute('aria-pressed', String(s === 'terrain'));
+        const d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        $('date-text').textContent = d.charAt(0).toUpperCase() + d.slice(1) + ' · saison ' + s;
+        $('season-note').textContent = manualSeason ? 'Affichage choisi pour cette visite'
+            : (seasonAuto() === 'indoor' ? 'Automatique : octobre à mars' : 'Automatique : avril à septembre');
+    }
+    $('seg-indoor').addEventListener('click', () => { manualSeason = 'indoor'; applySeason(); });
+    $('seg-terrain').addEventListener('click', () => { manualSeason = 'terrain'; applySeason(); });
+    document.querySelectorAll('.more-btn').forEach((btn) => {
+        const card = $(btn.dataset.target);
+        const label = btn.textContent;
+        btn.addEventListener('click', () => {
+            card.classList.toggle('open');
+            btn.textContent = card.classList.contains('open') ? 'Réduire' : label;
+        });
+    });
+    applySeason();
+
+    // ===================== DATES =====================
+    function getNextWeekends() {
+        const out = [];
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        for (let i = 0; out.length < 8 && i < 100; i++) {
+            const day = d.getDay();
+            if (day === 6 || day === 0) out.push(new Date(d));
+            d.setDate(d.getDate() + 1);
+        }
+        return out;
+    }
+    function iso(date) {
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const dd = String(date.getDate()).padStart(2, '0');
+        return `${date.getFullYear()}-${m}-${dd}`;
+    }
+    function labelFR(date) {
+        const s = date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+        return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+    const userName = () => currentUser ? (currentUser.displayName || currentUser.email) : '';
+
+    // ===================== INDOOR =====================
+    function toggleIndoor(dateKey, register) {
+        if (!currentUser) return;
+        const path = ref(db, 'indoor_flights/' + dateKey + '/' + currentUser.uid);
+        if (register) {
+            set(path, { name: userName(), hasKey: $('has-keys-checkbox').checked, timestamp: Date.now() })
+                .catch((err) => alert('Inscription impossible : ' + err.message));
+        } else {
+            remove(path).catch((err) => alert('Désinscription impossible : ' + err.message));
+        }
+    }
+
+    function renderIndoor() {
+        const list = $('indoor-list');
+        list.innerHTML = '';
+        const todayKey = iso(new Date());
+        const days = getNextWeekends().slice(0, showAllWeekends ? 8 : 4);
+        const events = Object.values(clubEvents);
+        days.forEach((date) => {
+            const key = iso(date);
+            const blocked = events.find((e) => e.date === key && e.type === 'unavailable');
+            const interclub = events.find((e) => e.date === key && e.type === 'interclub');
+            const entries = latestIndoorData && latestIndoorData[key] ? Object.entries(latestIndoorData[key]) : [];
+            const mine = currentUser && entries.some(([uid]) => uid === currentUser.uid);
+
+            const row = document.createElement('div');
+            row.className = 'row';
+
+            const d = document.createElement('div');
+            d.className = 'd';
+            d.textContent = labelFR(date);
+            if (key === todayKey) { const s = document.createElement('small'); s.textContent = "Aujourd'hui"; d.appendChild(s); }
+            row.appendChild(d);
+
+            const who = document.createElement('div');
+            who.className = 'who';
+            if (blocked) {
+                const b = document.createElement('div');
+                b.className = 'blocked';
+                b.textContent = 'Salle indisponible' + (blocked.label ? ' : ' + blocked.label : '');
+                who.appendChild(b);
+            } else if (entries.length) {
+                entries.forEach(([uid, info]) => {
+                    const s = document.createElement('span');
+                    s.className = 'badge' + (info.hasKey ? ' key' : '');
+                    s.textContent = info.name + (info.hasKey ? ' 🔑' : '');
+                    who.appendChild(s);
+                });
+            } else {
+                const n = document.createElement('span');
+                n.className = 'none';
+                n.textContent = 'Aucun inscrit';
+                who.appendChild(n);
+            }
+            if (interclub) {
+                const ic = document.createElement('div');
+                ic.className = 'interclub';
+                ic.textContent = 'Interclub' + (interclub.label ? ' : ' + interclub.label : '');
+                who.appendChild(ic);
+            }
+            row.appendChild(who);
+
+            if (!blocked) {
+                const act = document.createElement('div');
+                act.className = 'act';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn' + (mine ? ' out' : '');
+                btn.textContent = mine ? 'Se désinscrire' : "S'inscrire";
+                btn.addEventListener('click', () => toggleIndoor(key, !mine));
+                act.appendChild(btn);
+                row.appendChild(act);
+            }
+            list.appendChild(row);
+        });
+        $('indoor-more').textContent = showAllWeekends ? 'Voir moins' : 'Voir les week-ends suivants';
+    }
+    $('indoor-more').addEventListener('click', () => { showAllWeekends = !showAllWeekends; renderIndoor(); });
+    onValue(ref(db, 'indoor_flights'), (snap) => { latestIndoorData = snap.val(); renderIndoor(); });
+
+    // ===================== ÉVÉNEMENTS (club + admin) =====================
+    const STATIC_EVENTS = [
+        { date: '2027-01-17', label: 'Interclub indoor' },
+        { date: '2027-03-07', label: 'Interclub indoor / portes ouvertes' }
+    ];
+    const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+    function renderEvents() {
+        const todayKey = iso(new Date());
+        const all = STATIC_EVENTS.map((e) => ({ date: e.date, text: e.label, sub: '' }))
+            .concat(Object.values(clubEvents).map((e) => ({
+                date: e.date,
+                text: e.type === 'interclub' ? 'Interclub' : 'Indoor indisponible',
+                sub: e.label || ''
+            })))
+            .filter((e) => e.date >= todayKey)
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .slice(0, 6);
+        const box = $('events-list');
+        box.innerHTML = '';
+        if (!all.length) { box.innerHTML = '<p class="muted" style="margin-top:12px">Aucun événement prévu.</p>'; }
+        all.forEach((e) => {
+            const [y, m, d] = e.date.split('-');
+            const row = document.createElement('div');
+            row.className = 'ev';
+            const chip = document.createElement('div');
+            chip.className = 'date-chip';
+            chip.innerHTML = '<b></b><span></span>';
+            chip.firstChild.textContent = String(Number(d));
+            chip.lastChild.textContent = MONTHS[Number(m) - 1];
+            const txt = document.createElement('div');
+            const strong = document.createElement('strong');
+            strong.textContent = e.text;
+            txt.appendChild(strong);
+            if (e.sub) { const s = document.createElement('small'); s.textContent = e.sub; txt.appendChild(s); }
+            row.appendChild(chip);
+            row.appendChild(txt);
+            box.appendChild(row);
+        });
+
+        // liste d'administration
+        const adminList = $('admin-events-list');
+        adminList.innerHTML = '';
+        if (!isAdmin) return;
+        const sorted = Object.entries(clubEvents).sort((a, b) => a[1].date.localeCompare(b[1].date));
+        if (!sorted.length) { adminList.innerHTML = '<li class="muted">Aucun jour enregistré.</li>'; return; }
+        sorted.forEach(([id, ev]) => {
+            const li = document.createElement('li');
+            const [y, m, d] = ev.date.split('-');
+            const span = document.createElement('span');
+            span.textContent = `${d}/${m}/${y} · ${ev.type === 'interclub' ? 'Interclub' : 'Indisponible'}${ev.label ? ' : ' + ev.label : ''}`;
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'btn out';
+            del.style.minHeight = '40px';
+            del.textContent = 'Supprimer';
+            del.addEventListener('click', () => {
+                if (confirm('Supprimer ce jour ?')) remove(ref(db, 'club_events/' + id)).catch((err) => alert('Erreur : ' + err.message));
+            });
+            li.appendChild(span);
+            li.appendChild(del);
+            adminList.appendChild(li);
+        });
+    }
+    onValue(ref(db, 'club_events'), (snap) => { clubEvents = snap.val() || {}; renderEvents(); renderIndoor(); });
+
+    $('admin-event-add').addEventListener('click', () => {
+        if (!isAdmin) return;
+        const date = $('admin-event-date').value;
+        const type = $('admin-event-type').value;
+        const label = $('admin-event-label').value.trim();
+        if (!date) { alert('Choisissez une date.'); return; }
+        push(ref(db, 'club_events'), { date, type, label, by: userName(), timestamp: Date.now() })
+            .then(() => { $('admin-event-label').value = ''; $('admin-event-date').value = ''; })
+            .catch((err) => alert('Erreur (droits admin ?) : ' + err.message));
+    });
+
+    // ===================== TERRAIN : présence =====================
+    const presenceBtn = $('presence-btn');
+    function updatePresenceBtn() {
+        presenceBtn.textContent = amIPresent ? 'Je quitte le terrain' : 'Je vais au terrain';
+        presenceBtn.classList.toggle('out', amIPresent);
+    }
+    onValue(ref(db, 'presence'), (snap) => {
+        const data = snap.val() || {};
+        const ul = $('members-list');
+        ul.innerHTML = '';
+        const names = Object.values(data);
+        if (!names.length) {
+            ul.innerHTML = '<li class="muted">Personne au terrain actuellement.</li>';
+        } else {
+            names.forEach((m) => {
+                const li = document.createElement('li');
+                li.textContent = '• ' + m.name + ' est sur la piste';
+                ul.appendChild(li);
+            });
+        }
+        amIPresent = !!(currentUser && data[currentUser.uid]);
+        updatePresenceBtn();
+    });
+    presenceBtn.addEventListener('click', async () => {
+        if (!currentUser) return;
+        if (!currentUser.displayName) {
+            const name = prompt('Veuillez saisir votre prénom :');
+            if (!name) return;
+            try { await updateProfile(currentUser, { displayName: name }); setNames(); }
+            catch (err) { console.error('Profil :', err); }
+        }
+        const r = ref(db, 'presence/' + currentUser.uid);
+        if (!amIPresent) set(r, { name: currentUser.displayName || currentUser.email, timestamp: Date.now() });
+        else remove(r);
+    });
+
+    // ===================== TERRAIN : tonte =====================
+    onValue(ref(db, 'status/mowing'), (snap) => {
+        const data = snap.val();
+        isMowing = !!(data && data.active);
+        $('piste-row').classList.toggle('mowing', isMowing);
+        $('piste-text').textContent = isMowing ? 'Tonte en cours sur la piste' + (data.by ? ' · ' + data.by : '') : 'Piste libre';
+        $('mowing-btn').textContent = isMowing ? 'Tonte terminée' : 'Signaler une tonte en cours';
+        $('mowing-btn').classList.toggle('out', isMowing);
+        $('mowing-btn').classList.toggle('warn', !isMowing);
+    });
+    $('mowing-btn').addEventListener('click', () => {
+        if (!currentUser) return;
+        const by = userName();
+        if (!isMowing) {
+            set(ref(db, 'status/mowing'), { active: true, by, timestamp: Date.now() });
+            push(ref(db, 'mowing_logs'), { action: 'Début', by, timestamp: Date.now() });
+        } else {
+            set(ref(db, 'status/mowing'), { active: false, timestamp: Date.now() });
+            push(ref(db, 'mowing_logs'), { action: 'Fin', by, timestamp: Date.now() });
+        }
+    });
+    onValue(ref(db, 'mowing_logs'), (snap) => {
+        const ul = $('mowing-log-list');
+        ul.innerHTML = '';
+        const data = snap.val();
+        const logs = data ? Object.values(data).filter((l) => l.action === 'Début').sort((a, b) => b.timestamp - a.timestamp).slice(0, 20) : [];
+        if (!logs.length) { ul.innerHTML = '<li>Aucun historique de tonte pour le moment.</li>'; return; }
+        logs.forEach((l) => {
+            const li = document.createElement('li');
+            const date = new Date(l.timestamp).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            li.textContent = date + ' : tonte par ' + l.by;
+            ul.appendChild(li);
+        });
+    });
+
+    // ===================== MÉTÉO =====================
+    async function getWeather() {
+        const apiKey = "24f6a9d02f6b203305d4609786f8b512";
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=Thierville-sur-Meuse&units=metric&lang=fr&appid=${apiKey}`;
+        try {
+            const data = await (await fetch(url)).json();
+            const wind = Math.round(data.wind.speed * 3.6);
+            $('weather-temp').textContent = Math.round(data.main.temp) + '°C';
+            $('weather-wind').textContent = 'vent ' + wind + ' km/h';
+            const b = $('flight-status');
+            b.className = 'flight-badge' + (wind < 20 ? '' : wind < 40 ? ' mid' : ' bad');
+            b.textContent = wind < 20 ? 'Conditions idéales' : wind < 40 ? 'Vent soutenu' : 'Trop de vent';
+        } catch (e) { console.error('Erreur météo :', e); $('flight-status').textContent = 'Météo indisponible'; }
+    }
+    getWeather();
+
+    // ===================== CONNEXION =====================
+    function setNames() {
+        const n = userName();
+        $('user-display-name').textContent = n;
+        const first = (currentUser && currentUser.displayName) ? currentUser.displayName : n.split('@')[0];
+        $('greeting').textContent = 'Bonjour ' + first;
+    }
+    $('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        $('login-error').textContent = '';
+        $('btn-login').disabled = true;
+        signInWithEmailAndPassword(auth, $('login-email').value.trim(), $('login-password').value)
+            .catch(() => { $('login-error').textContent = 'E-mail ou mot de passe incorrect.'; })
+            .finally(() => { $('btn-login').disabled = false; });
+    });
+    $('btn-logout').addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        if (user) {
+            $('login-view').classList.add('hidden');
+            $('app-view').classList.remove('hidden');
+            setNames();
+            applySeason();
+            notifications.start();
+            get(ref(db, 'admins/' + user.uid)).then((snap) => {
+                isAdmin = snap.exists() && snap.val() === true;
+                $('admin-panel').classList.toggle('hidden', !isAdmin);
+                renderEvents();
+            }).catch(() => { isAdmin = false; });
+        } else {
+            $('login-view').classList.remove('hidden');
+            $('app-view').classList.add('hidden');
+            isAdmin = false; amIPresent = false;
+            $('admin-panel').classList.add('hidden');
+            notifications.stop();
+        }
+        updatePresenceBtn();
+        renderIndoor();
+    });
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => console.error('SW :', err));
+        });
+    }
+</script>
+</body>
+</html>

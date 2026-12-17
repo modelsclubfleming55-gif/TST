@@ -3,726 +3,152 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#3498db">
-    <title>Models Club Fleming | Passion Aéro Modélisme</title>
+    <meta name="theme-color" content="#14212E">
+    <title>Model's Club Fleming | Aéromodélisme en Meuse</title>
+    <meta name="description" content="Club d'aéromodélisme de Thierville-sur-Meuse, affilié à la FFAM depuis 1988. Terrain de vol, salle de construction et vols indoor à Verdun.">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css">
-    
-   
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css">
 </head>
 <body>
 
-    <header>
-        <nav class="container">
-            <a href="./">
-                <img src="images/logo.jpg" alt="Model's Club Fleming" class="logo-img">
-            </a>
-            <h2>Model's Club Fleming</h2>
-            <ul class="nav-menu">
-                <li><a href="#presentation">Le Club</a></li>
-                <li><a href="#sites">Nos Sites</a></li>
-                <li><a href="#tarifs">Infos & Tarifs</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li><a href="#espace-prive" style="color: var(--primary); font-weight: bold;">🔐 Espace Membres</a></li>
-            </ul>
+<div class="site-header">
+    <header class="container bar">
+        <a class="brand" href="./">
+            <span class="mark">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+            </span>
+            Model's Club Fleming
+        </a>
+        <nav class="site-nav" aria-label="Navigation">
+            <a href="#club">Le club</a>
+            <a href="#sites">Nos sites</a>
+            <a href="#rejoindre">Nous rejoindre</a>
+            <a href="membres.html" class="cta">Espace membres</a>
         </nav>
     </header>
 
-    <main>
-        <section id="public-weather" class="container">
-            <div class="weather-card" style="background: linear-gradient(135deg, #34495e, #2c3e50); margin-top: 20px;">
-                <div id="weather-loading">Chargement des conditions de vol...</div>
-                <div id="weather-content" style="display: none;">
-                    <div class="weather-main">
-                        <span id="weather-icon"></span>
-                        <span id="weather-temp">--°C</span>
-                    </div>
-                    <div class="weather-details">
-                        <div class="wind-container">
-                            <span id="windsock">🚩</span> <span>Vent : <strong id="weather-wind">-- km/h</strong></span>
-                        </div>
-                        <span id="flight-status" class="status-badge">Analyse...</span>
-                    </div>
+    <section class="container hero" style="color:#fff">
+        <div class="text">
+            <div class="tag">Aéromodélisme · Meuse · depuis 1988</div>
+            <h1>Le plaisir de voler, ensemble.</h1>
+            <p class="lead">Avions, planeurs, hélicoptères : un terrain à Thierville-sur-Meuse, une salle de construction et des vols indoor tout l'hiver à Verdun.</p>
+            <div class="actions">
+                <a class="btn sky pill" href="#rejoindre">Nous rejoindre</a>
+                <a class="btn ghost pill" href="mailto:models.club.fleming55@gmail.com">Nous écrire</a>
+            </div>
+        </div>
+        <img class="photo" src="images/terrainvol.jpg" alt="Le terrain de vol du club à Thierville-sur-Meuse">
+    </section>
+</div>
+
+<main class="container" style="padding-bottom:8px">
+
+    <section id="club" class="section" aria-labelledby="t-club">
+        <h2 id="t-club">Un club pour tous les niveaux</h2>
+        <div class="grid">
+            <div class="card feature">
+                <img src="images/entraide.jpg" alt="" style="border-radius:10px;aspect-ratio:16/10;object-fit:cover;width:100%">
+                <h3>Entraide et partage</h3>
+                <p>Un membre expérimenté pour vous conseiller sur le matériel, régler un moteur ou peaufiner l'électronique de votre modèle.</p>
+            </div>
+            <div class="card feature">
+                <img src="images/ecolage.png" alt="" style="border-radius:10px;aspect-ratio:16/10;object-fit:cover;width:100%">
+                <h3>Apprendre en écolage</h3>
+                <p>Un moniteur qualifié et la double commande pour vos premiers vols, sans risquer votre matériel.</p>
+            </div>
+            <div class="card feature">
+                <img src="images/interclub.jpg" alt="" style="border-radius:10px;aspect-ratio:16/10;object-fit:cover;width:100%">
+                <h3>Rencontres interclubs</h3>
+                <p>Des journées d'échange avec les clubs de la région, dans la convivialité, barbecue compris.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sites" class="section" aria-labelledby="t-sites">
+        <h2 id="t-sites">Trois lieux, toute l'année</h2>
+        <div class="grid">
+            <article class="card site-card">
+                <img src="images/terrainvol.jpg" alt="Terrain de vol">
+                <div class="body">
+                    <h3>Le terrain de vol</h3>
+                    <p class="where">Thierville-sur-Meuse</p>
+                    <p>Une piste dégagée et entretenue pour avions, planeurs et hélicoptères de toutes tailles.</p>
+                </div>
+            </article>
+            <article class="card site-card">
+                <img src="images/sallegri.jpg" alt="Salle de construction">
+                <div class="body">
+                    <h3>La salle de construction</h3>
+                    <p class="where">Quartier Gribeauval, Thierville-sur-Meuse</p>
+                    <p>Outillage dédié à l'assemblage et à la réparation de vos modèles. Ouverte toute l'année.</p>
+                </div>
+            </article>
+            <article class="card site-card">
+                <img src="images/sallevannier.jpg" alt="Salle Vannier">
+                <div class="body">
+                    <h3>La salle indoor</h3>
+                    <p class="where">Salle Vannier, Verdun</p>
+                    <p>Un gymnase pour piloter des modèles ultra-légers à l'abri de la météo.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section" aria-label="Événements publics">
+        <div class="band">
+            <div class="l">
+                <h2>Venez nous voir</h2>
+                <p>Les portes ouvertes sont le meilleur moyen de découvrir le club et d'essayer le pilotage.</p>
+            </div>
+            <div class="r">
+                <div class="ev">
+                    <div class="date-chip"><b>7</b><span>mars</span></div>
+                    <div><strong>Portes ouvertes</strong> et interclub indoor<br><small>2027</small></div>
+                </div>
+                <div class="ev">
+                    <img src="images/airdoudou.jpg" alt="" style="width:54px;height:54px;border-radius:10px;object-fit:cover">
+                    <div><strong>Air Doudou</strong>, terrain de Thierville<br><small>Date de la prochaine édition à venir</small></div>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section id="presentation" class="container">
-            <h2 class="section-title">Le Club</h2>
-            <div class="info-grid">
-                <div class="pricing-card">
-                    <h3>Qui sommes nous ?</h3>
-            <ul>
-                <li><p>Fondé en 1988 (parution au Journal Officiel le 6 juillet 1988), le <strong>Model's Club Fleming</strong> est une association dynamique régie par la loi du 1er juillet 1901 et affiliée à la <strong>Fédération Française d'Aéromodélisme (FFAM)</strong>.</p></li>
-            <li><p>Depuis plus de trois décennies, notre club rassemble des passionnés de modélisme aérien, des constructeurs et des pilotes de tous âges autour d'une ambition commune : partager un savoir-faire technique et vivre la magie du vol.</p></li>
-            <li><p><strong>Identifiants officiels :</strong><br>N° RNA : W553000351</p></li>
-            </ul>
-                </div>
-                <div class="pricing-card">
-                    <h3>Notre But & Philosophie</h3>
-   <p>L'association a pour objectif principal la pratique et la promotion de l'aéromodélisme. À travers les outils et l'accompagnement proposés, nous offrons à nos adhérents (jeunes comme adultes) l'opportunité de :</p>
-            <ul>
-                <li>Découvrir le monde de l'aéronautique et du modélisme.</li>
-                <li>Développer des compétences <strong>manuelles</strong> (construction, ajustement).</li>
-                <li>Stimuler leurs facultés <strong>intellectuelles</strong> et <strong>artistiques</strong> (conception, aérodynamique, finitions).</li>
-            </ul>
-                 </div>
+    <section id="rejoindre" class="section" aria-labelledby="t-rej">
+        <h2 id="t-rej">Nous rejoindre</h2>
+        <div class="two">
+            <div class="card">
+                <h2 style="font-size:24px;margin-bottom:8px">Licences 2027</h2>
+                <div class="price-row"><span>Adulte</span><strong>87 €</strong></div>
+                <div class="price-row"><span>Junior <small>(né entre 2009 et 2012)</small></span><strong>39,50 €</strong></div>
+                <div class="price-row"><span>Cadet <small>(né en 2013 ou après)</small></span><strong>29,50 €</strong></div>
+                <div class="price-row"><span>Non pratiquant</span><strong>50 €</strong></div>
+                <div class="price-row"><span>Non pratiquant, moins de 18 ans</span><strong>32,50 €</strong></div>
+                <p style="font-size:13px;color:var(--muted);margin-top:10px">Le club est affilié à la Fédération Française d'AéroModélisme.</p>
+                <a href="https://www.ffam.asso.fr/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px">Visiter le site de la FFAM</a>
             </div>
-        </section>
-        
-        <section id="presentation2" class="container">
-            <h2 class="section-title">Pourquoi adhérer au club ?</h2>
-            <div class="info-grid">
-                <div class="pricing-card">
-                    <img src="images/entraide.jpg" alt="Entraide au club" class="section-img">
-                    <h3>🤝 Entraide & Partage</h3>
-                    <p>Le modélisme est avant tout une aventure humaine. Au club, vous trouverez toujours un membre expérimenté pour vous conseiller sur le choix de votre matériel, vous aider à régler un moteur, peaufiner l'électronique de votre modèle ou partager des astuces de construction.</p>
-                </div>
-                <div class="pricing-card">
-                    <img src="images/ecolage.png" alt="Apprendre le pilotage" class="section-img">
-                    <h3>🎓 Apprendre à piloter en écolage</h3>
-                    <p>Débutez en toute sécurité ! Grâce à notre système de double commande (écolage), un moniteur qualifié vous accompagne pas à pas lors de vos premiers vols. Vous apprenez les réflexes de pilotage sans risquer d'endommager votre matériel.</p>
-                </div>
+            <div class="contact">
+                <h2>Contact</h2>
+                <p style="font-size:16px"><strong>Benoit Chaumet</strong><br>Président</p>
+                <a class="tel" href="tel:0607812295">06 07 81 22 95</a>
+                <a class="btn" href="mailto:models.club.fleming55@gmail.com">Nous contacter par e-mail</a>
             </div>
-        </section>
-        <section id="sites" class="container">
-            <h2 class="section-title">Nos Sites et Infrastructures</h2>
-            <div class="sites-grid">
-                <div class="site-box">
-                    <img src="images/terrainvol.jpg" alt="Terrain" class="section-img">
-                    <h3>🛩️ Le Terrain de Vol</h3>
-                    <p>Terrain de Thierville-sur-Meuse. Notre piste extérieure dégagée et parfaitement entretenue est idéale pour faire décoller vos avions, planeurs et hélicoptères de toutes tailles en toute liberté.</p>
-                </div>
-                <div class="site-box">
-                    <img src="images/sallegri.jpg" alt="salle" class="section-img">
-                    <h3>🛠️ La Salle de Construction</h3>
-                    <p>Quartier Gribeauval, Thierville-sur-Meuse. Un espace équipé d'outillage dédié à l'assemblage et à la réparation de vos modèles. Ouvert toute l'année.</p>
-                </div>
-                <div class="site-box">
-                    <img src="images/sallevannier.jpg" alt="salle Vannier" class="section-img">
-                    <h3>🏠 La Salle Indoor</h3>
-                    <p>Salle Vannier, Verdun. Pour ne jamais s'arrêter de voler ! Un accès régulier à un gymnase permettant le pilotage de modèles ultra-légers à l'abri de la météo.</p>
-                </div>
-            </div>
-        </section>
+        </div>
+    </section>
+</main>
 
-        <section id="evenements" class="container">
-            <h2 class="section-title">Événements & Vie du Club</h2>
-            <div class="info-grid">
-                <div class="events-card">
-                    <img src="images/airdoudou.jpg" alt="air doudou" class="section-img">
-                    <h3>📅 Événements Publics</h3>
-                    <ul class="calendar">
-                        <li><span>28 Juin</span> Portes ouvertes (Quartier Gribeauval)</li>
-                        <li><span>2 Août</span> Air Doudou (Terrain Thierville)</li>
-                    </ul>
-                </div>
-                <div class="events-card">
-                    <img src="images/interclub.jpg" alt="interclub" class="section-img">
-                    <h3>🏆 Rencontres Interclubs</h3>
-                    <p>Nous organisons régulièrement des journées d'échange avec les clubs de la région. Un moment de convivialité idéal pour partager notre passion commune autour d'un barbecue.</p>
-                </div>
-            </div>
-        </section>
+<footer class="site-footer">
+    © 2026 Model's Club Fleming · Association loi 1901, parue au Journal Officiel le 6 juillet 1988 · N° RNA W553000351<br>
+    <a href="membres.html" style="color:#7FC0F2">Espace membres</a>
+</footer>
 
-        <section id="tarifs" class="container">
-            <h2 class="section-title">Inscriptions et Tarifs</h2>
-            <div class="info-grid">
-                <div class="pricing-card" style="grid-column: 1 / -1; max-width: 600px; margin: 0 auto; width: 100%;">
-                    <h3>Tarifs des Licences 2027</h3>
-                    <ul class="calendar">
-                        <li><strong>Adulte :</strong> 87 €</li>
-                        <li><strong>Junior (né entre 2009 et 2012) :</strong> 39,50 €</li>
-                        <li><strong>Cadet (né en 2013 ou après) :</strong> 29,50 €</li>
-                        <li><strong>Non Pratiquant :</strong> 50 €</li>
-                        <li><strong>Non Pratiquant -18ans :</strong> 32,50 €</li>
-                    </ul>
-                    <div class="contact-box" style="text-align: center;">
-                        <p>Le club est affilié à la Fédération Française d'AéroModélisme.</p>
-                        <a href="https://www.ffam.asso.fr/" target="_blank" class="btn-email" style="background-color: var(--primary); display: inline-block; margin-top: 10px;">🌐 Visiter le site de la FFAM</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="contact" class="container">
-            <h2 class="section-title">Contact</h2>
-            <div class="pricing-card" style="max-width: 600px; margin: 0 auto;">
-                <p><strong>Benoit Chaumet</strong> (Président)</p>
-                <p>📞 06 07 81 22 95</p>
-                <a href="mailto:models.club.fleming55@gmail.com" class="btn-email" style="display: inline-block; margin-top: 10px;">📧 Nous contacter par mail</a>
-            </div>
-        </section>
-
-        <section id="espace-prive" style="background-color: #eaeded; padding: 40px 0; margin-top: 50px; border-top: 3px solid var(--dark);">
-            <div class="container">
-                <h2 class="section-title" style="margin-top: 0;">🔐 Espace Privé Membres</h2>
-                
-                <div class="auth-box" id="login-form" style="max-width: 400px; margin: 0 auto 30px; text-align: center;">
-                    <h3>Connexion requise</h3>
-                    <input type="email" id="login-email" placeholder="Email de membre" class="input-style">
-                    <input type="password" id="login-password" placeholder="Mot de passe" class="input-style">
-                    <button id="btn-login" class="cta-button" style="width: 100%; margin-top: 10px;">Se connecter</button>
-                </div>
-
-                <div id="user-logged" style="display: none; text-align: center; margin-bottom: 20px;">
-                    <p>Bienvenue, <span id="user-display-name" style="font-weight: bold; color: var(--primary);"></span> !</p>
-                    <button id="btn-logout" class="btn-small" style="background-color: #e74c3c;">Déconnexion</button>
-                </div>
-
-                <div id="private-presence-content" style="display: none;" class="info-grid">
-                    
-                    <div class="presence-card">
-                        <h3>🚗 Qui va au terrain aujourd'hui ?</h3>
-                        <p style="margin-bottom: 10px;">Signalez votre présence sur la piste !</p>
-                        <button id="presence-btn" class="cta-button" style="width: 100%; margin-bottom: 15px;">Signaler ma présence</button>
-                        
-                        <div style="border-top: 2px dashed #ccc; margin-top: 15px; padding-top: 15px;">
-                            <h3 style="margin-bottom: 5px;">🚜 Entretien du terrain</h3>
-                            <p style="margin-bottom: 10px; font-size: 0.9rem; color: #555;">La tonte est en cours actuellement ?</p>
-                            <button id="mowing-btn" class="cta-button" style="width: 100%; background-color: #27ae60; margin-bottom: 10px;">Signaler tonte en cours</button>
-                            <div id="mowing-status-alert" style="display: none; background-color: #fff3cd; color: #856404; border-left: 5px solid #ffc107; padding: 12px; border-radius: 4px; font-weight: bold; text-align: center; font-size: 0.95rem;">
-                                ⚠️ TONTE EN COURS SUR LA PISTE !
-                            </div>
-                            <details style="margin-top: 15px; text-align: left; background: #fff; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
-                                <summary style="cursor: pointer; color: var(--primary); font-weight: bold;">📖 Afficher le journal des tontes</summary>
-                                <ul id="mowing-log-list" style="list-style-type: none; padding-left: 0; margin-top: 10px; font-size: 0.85rem; max-height: 150px; overflow-y: auto;">
-                                    <li>Chargement de l'historique...</li>
-                                </ul>
-                            </details>
-                        </div>
-
-                        <h3 style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px; margin-bottom: 10px;">👥 Membres présents</h3>
-                        <ul id="members-list" class="members-style">
-                        </ul>
-                    </div>
-
-                    <!-- CARTE : VOLS INDOOR -->
-                    <div class="presence-card" style="grid-column: 1 / -1;">
-                        <h3>🏟️ Inscriptions Vols Indoor (Salle Vannier)</h3>
-                        <p style="margin-bottom: 10px;">Réservez votre présence pour les 4 prochains week-ends (Samedi et Dimanche de 14h à 18h).</p>
-                        
-                        <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid var(--primary);">
-                            <label style="cursor: pointer; font-weight: bold; color: var(--dark); display: block; padding: 5px;">
-                                <input type="checkbox" id="has-keys-checkbox" style="transform: scale(1.2); margin-right: 8px;"> 🔑 Je possède les clés de la salle
-                            </label>
-                            <p style="font-size: 0.85rem; margin-top: 5px; color: #555;">Cochez cette case avant de vous inscrire si vous pouvez ouvrir la salle.</p>
-                        </div>
-
-                        <!-- On retire le overflow-x: auto qui bloquait les clics sur mobile -->
-                        <div>
-                            <table class="indoor-table" id="indoor-table">
-                                <thead>
-                                    <tr>
-                                        <th>Date (14h - 18h)</th>
-                                        <th>Membres inscrits</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="indoor-tbody">
-                                    <!-- Ce tableau sera rempli automatiquement par le JavaScript -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    
-                    <div class="presence-card">
-                        <h3>Événements Privés & Interclubs</h3>
-                        <ul class="calendar">
-                            <li><span>22 novembre 2026 </span> InterClub indoor</li>
-                            <li><span>11 décembre 2026 à 18h</span> Assemblée Générale</li>
-                             <li><span>17 janvier 2027 </span> InterClub indoor</li>
-                             <li><span>7 mars 2027  </span> InterClub indoor / portes ouvertes</li>
-                        </ul>
-                        <ul class="calendar" id="club-events-list"></ul>
-                    </div>
-
-                    <!-- PANNEAU ADMIN (visible uniquement pour les administrateurs) -->
-                    <div class="presence-card" id="admin-panel" style="display: none; grid-column: 1 / -1; border-left-color: #e74c3c;">
-                        <h3>🛡️ Administration du club</h3>
-                        <p style="margin-bottom: 10px; font-size: 0.9rem; color: #555;">Ajoutez un jour où la salle indoor est indisponible, ou un interclub. Les membres le verront immédiatement.</p>
-                        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-                            <input type="date" id="admin-event-date" class="input-style" style="width: auto; margin: 0;">
-                            <select id="admin-event-type" class="input-style" style="width: auto; margin: 0;">
-                                <option value="unavailable">🚫 Jour non disponible (indoor)</option>
-                                <option value="interclub">🏆 Interclub</option>
-                            </select>
-                            <input type="text" id="admin-event-label" class="input-style" style="flex: 1; min-width: 200px; margin: 0;" placeholder="Précision (ex : salle fermée, Interclub à Étain…)">
-                            <button type="button" id="admin-event-add" class="cta-button" style="margin-top: 0;">Ajouter</button>
-                        </div>
-                        <h4 style="margin-top: 20px; color: var(--dark);">Jours enregistrés</h4>
-                        <ul id="admin-events-list" style="list-style: none; margin-top: 10px; font-size: 0.9rem;"></ul>
-                    </div>
-
-                    <div class="presence-card">
-                        <h3>📢 Bulletin d'information & Documents</h3>
-                        <ul class="calendar">
-                            <li><strong>29 Mai 18h30:</strong> Assemblée Générale.</li>
-                        </ul>
-                        <h4 style="margin-top: 20px; margin-bottom: 10px; color: var(--dark);">📁 Documents utiles (PDF)</h4>
-                        <div style="display: flex; flex-direction: column; gap: 10px;">
-                            <a href="documents/novembre 2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 infos Club - Novembre 2026</a>
-                            <a href="documents/septembre 2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 infos Club - Septembre 2026</a>
-                            <a href="documents/juillet 2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 infos Club - Juillet 2026</a>
-                            <a href="documents/juin 2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 infos Club - Juin 2026</a>
-                            <a href="documents/Assemblée 29 mai 2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 CR AG du 29 mai 2026</a>
-                            <a href="documents/air doudou 2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 affiche Air Doudou 2026</a>
-                            <a href="documents/infos Club Mai 2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 infos Club - Mai 2026</a>
-                            <a href="documents/reglement2026.pdf" target="_blank" class="btn-small" style="background-color: #7f8c8d; text-align: center; display: block; text-decoration: none; color: white;">📄 Règlement Intérieur du Club</a>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div id="public-presence-message" style="text-align: center; color: #7f8c8d;">
-                    <p>ℹ️ Connectez-vous avec vos identifiants pour accéder au bulletin d'information, aux calendriers interclubs et aux présences sur le terrain.</p>
-                </div>
-
-            </div>
-        </section>
-    </main>
-
-    <footer style="background-color: var(--dark); color: white; padding: 20px 0; text-align: center;">
-        <p>&copy; 2026 Model's Club Fleming. Tous droits réservés.</p>
-    </footer>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, remove, get, push } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
-        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCKX6fHMUwm-PB2Xa0fgXB1bOTLYaWCUj0",
-            authDomain: "modelsclubfleming.firebaseapp.com",
-            databaseURL: "https://modelsclubfleming-default-rtdb.europe-west1.firebasedatabase.app", 
-            projectId: "modelsclubfleming",
-            storageBucket: "modelsclubfleming.firebasestorage.app",
-            messagingSenderId: "172176953870",
-            appId: "1:172176953870:web:6e74763041e61fa2f1a25f",
-            measurementId: "G-6VKLW4BTE5"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const auth = getAuth(app);
-
-        let currentUser = null;
-        let amIPresent = false;
-        let isMowing = false;
-        let latestIndoorData = null; 
-        let isAdmin = false;
-        let clubEvents = {};
-
-        const loginBox = document.getElementById('login-form');
-        const loggedBox = document.getElementById('user-logged');
-        const privateContent = document.getElementById('private-presence-content');
-        const publicMessage = document.getElementById('public-presence-message');
-        const presenceBtn = document.getElementById('presence-btn');
-        const listElement = document.getElementById('members-list');
-        const userDisplayName = document.getElementById('user-display-name');
-        
-        const mowingBtn = document.getElementById('mowing-btn');
-        const mowingAlert = document.getElementById('mowing-status-alert');
-
-        // ==========================================
-        // GESTION DU TABLEAU INDOOR
-        // ==========================================
-
-        function getNextWeekends() {
-            const weekends = [];
-            let currentDate = new Date();
-            currentDate.setHours(0,0,0,0);
-            
-            let limit = 0;
-            while (weekends.length < 8 && limit < 100) {
-                let day = currentDate.getDay();
-                if (day === 6 || day === 0) { 
-                    weekends.push(new Date(currentDate));
-                }
-                currentDate.setDate(currentDate.getDate() + 1);
-                limit++;
-            }
-            return weekends;
-        }
-
-        function formatDateISO(date) {
-            const d = new Date(date);
-            let month = '' + (d.getMonth() + 1);
-            let day = '' + d.getDate();
-            const year = d.getFullYear();
-            if (month.length < 2) month = '0' + month;
-            if (day.length < 2) day = '0' + day;
-            return [year, month, day].join('-');
-        }
-
-        function displayDateFR(date) {
-            const options = { weekday: 'long', day: 'numeric', month: 'long' };
-            let str = date.toLocaleDateString('fr-FR', options);
-            return str.charAt(0).toUpperCase() + str.slice(1);
-        }
-
-        function toggleIndoorRegistration(dateKey, isRegistering) {
-            if (!currentUser) return;
-            const refPath = 'indoor_flights/' + dateKey + '/' + currentUser.uid;
-            
-            if (isRegistering) {
-                const hasKey = document.getElementById('has-keys-checkbox').checked;
-                set(ref(db, refPath), {
-                    name: currentUser.displayName || currentUser.email,
-                    hasKey: hasKey,
-                    timestamp: Date.now()
-                }).catch(err => console.error("Erreur Firebase Set:", err));
-            } else {
-                remove(ref(db, refPath)).catch(err => console.error("Erreur Firebase Remove:", err));
-            }
-        }
-
-        function renderIndoorTable(flightsData) {
-            const indoorTableBody = document.getElementById('indoor-tbody');
-            if (!indoorTableBody) return;
-            
-            const weekends = getNextWeekends();
-            indoorTableBody.innerHTML = '';
-
-            weekends.forEach(date => {
-                const dateKey = formatDateISO(date);
-                const tr = document.createElement('tr');
-                
-                // NOUVEAU : Ajout des classes (td-date, td-inscrits, td-action) pour cibler sur mobile
-                const tdDate = document.createElement('td');
-                tdDate.className = 'td-date';
-                tdDate.innerHTML = `<strong>${displayDateFR(date)}</strong>`;
-                
-                const tdInscrits = document.createElement('td');
-                tdInscrits.className = 'td-inscrits';
-                let userIsRegistered = false;
-                
-                const blocked = Object.values(clubEvents).find(ev => ev.date === dateKey && ev.type === 'unavailable');
-                const interclub = Object.values(clubEvents).find(ev => ev.date === dateKey && ev.type === 'interclub');
-                if (blocked) {
-                    const note = document.createElement('span');
-                    note.style.cssText = 'color:#e74c3c; font-weight:bold;';
-                    note.innerText = '🚫 Salle indisponible' + (blocked.label ? ' : ' + blocked.label : '');
-                    tdInscrits.appendChild(note);
-                } else if (flightsData && flightsData[dateKey]) {
-                    Object.entries(flightsData[dateKey]).forEach(([uid, info]) => {
-                        const span = document.createElement('span');
-                        span.className = 'user-badge ' + (info.hasKey ? 'bg-green' : 'bg-orange');
-                        span.innerText = info.name + (info.hasKey ? ' 🔑' : '');
-                        tdInscrits.appendChild(span);
-                        
-                        if (currentUser && uid === currentUser.uid) {
-                            userIsRegistered = true;
-                        }
-                    });
-                } else {
-                    tdInscrits.innerHTML = "<span style='color: #95a5a6; font-style: italic;'>Aucun inscrit</span>";
-                }
-                if (interclub) {
-                    const ic = document.createElement('div');
-                    ic.style.cssText = 'margin-top:5px; color:#8e44ad; font-weight:bold;';
-                    ic.innerText = '🏆 Interclub' + (interclub.label ? ' : ' + interclub.label : '');
-                    tdInscrits.appendChild(ic);
-                }
-                
-                const tdAction = document.createElement('td');
-                tdAction.className = 'td-action';
-                if (currentUser && !blocked) {
-                    const btn = document.createElement('button');
-                    btn.type = 'button'; // Sécurité supplémentaire pour éviter les rechargements de page
-                    
-                    if (userIsRegistered) {
-                        btn.className = 'btn-action-indoor btn-unregister';
-                        btn.innerText = 'Se désinscrire';
-                        // Remplacement de onclick par addEventListener pour une meilleure compatibilité mobile
-                        btn.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            toggleIndoorRegistration(dateKey, false);
-                        });
-                    } else {
-                        btn.className = 'btn-action-indoor btn-register';
-                        btn.innerText = 'S\'inscrire';
-                        btn.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            toggleIndoorRegistration(dateKey, true);
-                        });
-                    }
-                    tdAction.appendChild(btn);
-                }
-
-                tr.appendChild(tdDate);
-                tr.appendChild(tdInscrits);
-                tr.appendChild(tdAction);
-                indoorTableBody.appendChild(tr);
-            });
-        }
-
-        // ==========================================
-        // GESTION DE L'AUTHENTIFICATION & ECOUTEURS
-        // ==========================================
-
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            if (user) {
-                loginBox.style.display = 'none';
-                loggedBox.style.display = 'block';
-                privateContent.style.display = 'grid'; 
-                publicMessage.style.display = 'none';
-                userDisplayName.innerText = user.displayName || user.email;
-
-                renderIndoorTable(latestIndoorData);
-
-                // Vérifie si l'utilisateur est administrateur (admins/<uid> = true)
-                get(ref(db, 'admins/' + user.uid)).then((snap) => {
-                    isAdmin = snap.exists() && snap.val() === true;
-                    document.getElementById('admin-panel').style.display = isAdmin ? 'block' : 'none';
-                    renderClubEvents();
-                }).catch(() => { isAdmin = false; });
-
-                const userRef = ref(db, 'presence/' + user.uid);
-                get(userRef).then((snapshot) => {
-                    amIPresent = snapshot.exists();
-                    updateButtonUI(amIPresent);
-                });
-            } else {
-                loginBox.style.display = 'block';
-                loggedBox.style.display = 'none';
-                privateContent.style.display = 'none';
-                publicMessage.style.display = 'block';
-                amIPresent = false;
-                isAdmin = false;
-                document.getElementById('admin-panel').style.display = 'none';
-
-                renderIndoorTable(latestIndoorData);
-            }
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => console.error('SW :', err));
         });
-
-        // ==========================================
-        // ÉVÉNEMENTS DU CLUB (admin : indisponibilités & interclubs)
-        // ==========================================
-
-        function renderClubEvents() {
-            const todayKey = formatDateISO(new Date());
-            const sorted = Object.entries(clubEvents).sort((a, b) => a[1].date.localeCompare(b[1].date));
-
-            // Liste visible par tous les membres (événements à venir)
-            const publicList = document.getElementById('club-events-list');
-            publicList.innerHTML = '';
-            sorted.filter(([id, ev]) => ev.date >= todayKey).forEach(([id, ev]) => {
-                const li = document.createElement('li');
-                const [y, m, d] = ev.date.split('-');
-                const icon = ev.type === 'interclub' ? '🏆' : '🚫';
-                const kind = ev.type === 'interclub' ? 'Interclub' : 'Indoor indisponible';
-                li.innerHTML = `<span>${d}/${m}</span> ${icon} ${kind}${ev.label ? ' : ' + ev.label : ''}`;
-                publicList.appendChild(li);
-            });
-
-            // Liste de gestion (admin uniquement)
-            const adminList = document.getElementById('admin-events-list');
-            adminList.innerHTML = '';
-            if (!isAdmin) return;
-            if (sorted.length === 0) {
-                adminList.innerHTML = '<li style="color:#95a5a6;">Aucun jour enregistré.</li>';
-                return;
-            }
-            sorted.forEach(([id, ev]) => {
-                const li = document.createElement('li');
-                li.style.cssText = 'padding:6px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between; gap:10px; align-items:center;';
-                const [y, m, d] = ev.date.split('-');
-                const icon = ev.type === 'interclub' ? '🏆' : '🚫';
-                const txt = document.createElement('span');
-                txt.innerText = `${icon} ${d}/${m}/${y}${ev.label ? ' — ' + ev.label : ''}`;
-                const del = document.createElement('button');
-                del.type = 'button';
-                del.className = 'btn-small';
-                del.style.cssText = 'background:#e74c3c; margin-top:0;';
-                del.innerText = 'Supprimer';
-                del.addEventListener('click', () => {
-                    if (confirm('Supprimer ce jour ?')) {
-                        remove(ref(db, 'club_events/' + id)).catch(err => alert('Erreur : ' + err.message));
-                    }
-                });
-                li.appendChild(txt);
-                li.appendChild(del);
-                adminList.appendChild(li);
-            });
-        }
-
-        onValue(ref(db, 'club_events'), (snapshot) => {
-            clubEvents = snapshot.val() || {};
-            renderClubEvents();
-            renderIndoorTable(latestIndoorData);
-        });
-
-        document.getElementById('admin-event-add').addEventListener('click', () => {
-            if (!isAdmin) return;
-            const date = document.getElementById('admin-event-date').value;
-            const type = document.getElementById('admin-event-type').value;
-            const label = document.getElementById('admin-event-label').value.trim();
-            if (!date) { alert('Choisissez une date.'); return; }
-            push(ref(db, 'club_events'), { date, type, label, by: currentUser.displayName || currentUser.email, timestamp: Date.now() })
-                .then(() => {
-                    document.getElementById('admin-event-label').value = '';
-                    document.getElementById('admin-event-date').value = '';
-                })
-                .catch(err => alert('Erreur (droits admin ?) : ' + err.message));
-        });
-
-        // Ecouteur Indoor
-        onValue(ref(db, 'indoor_flights/'), (snapshot) => {
-            latestIndoorData = snapshot.val();
-            renderIndoorTable(latestIndoorData);
-        });
-
-        // Ecouteur Présence terrain
-        onValue(ref(db, 'presence/'), (snapshot) => {
-            listElement.innerHTML = "";
-            const data = snapshot.val();
-            if (data) {
-                Object.values(data).forEach((member) => {
-                    const li = document.createElement('li');
-                    li.style.padding = "8px 0";
-                    li.style.borderBottom = "1px solid #eee";
-                    li.innerHTML = `• <strong>${member.name}</strong> est sur la piste 🛩️`;
-                    listElement.appendChild(li);
-                });
-            } else {
-                listElement.innerHTML = "<li>Personne au terrain actuellement.</li>";
-            }
-        });
-
-        // Ecouteur Tonte en cours
-        onValue(ref(db, 'status/mowing'), (snapshot) => {
-            const data = snapshot.val();
-            isMowing = data ? data.active : false;
-            
-            if (isMowing) {
-                mowingBtn.innerText = "Tonte terminée 🛑";
-                mowingBtn.style.background = "#e74c3c";
-                mowingAlert.style.display = "block";
-                if(data.by) {
-                    mowingAlert.innerHTML = `⚠️ TONTE EN COURS SUR LA PISTE !<br><small style="font-weight:normal; font-size:0.8rem;">Signalé par : ${data.by}</small>`;
-                }
-            } else {
-                mowingBtn.innerText = "Signaler tonte en cours 🚜";
-                mowingBtn.style.background = "#27ae60";
-                mowingAlert.style.display = "none";
-            }
-        });
-
-        // Historique de tonte
-        const mowingLogList = document.getElementById('mowing-log-list');
-        onValue(ref(db, 'mowing_logs'), (snapshot) => {
-            mowingLogList.innerHTML = "";
-            const data = snapshot.val();
-            if (data) {
-                const logs = Object.values(data).filter(log => log.action === 'Début').sort((a, b) => b.timestamp - a.timestamp);
-                logs.slice(0, 20).forEach(log => {
-                    const li = document.createElement('li');
-                    li.style.padding = "6px 0";
-                    li.style.borderBottom = "1px solid #eee";
-                    const date = new Date(log.timestamp).toLocaleString('fr-FR', {
-                        day: '2-digit', month: '2-digit', year: 'numeric',
-                        hour: '2-digit', minute: '2-digit'
-                    });
-                    const icon = log.action === 'Début' ? '🚜' : '🔴';
-                    li.innerHTML = `${icon} <strong>${date}</strong> : Tonte effectuée par ${log.by} `;
-                    mowingLogList.appendChild(li);
-                });
-            } else {
-                mowingLogList.innerHTML = "<li>Aucun historique de tonte pour le moment.</li>";
-            }
-        });
-
-        document.getElementById('btn-login').onclick = () => {
-            const email = document.getElementById('login-email').value;
-            const pass = document.getElementById('login-password').value;
-            signInWithEmailAndPassword(auth, email, pass)
-                .catch(error => alert("Erreur d'authentification : " + error.message));
-        };
-
-        document.getElementById('btn-logout').onclick = () => signOut(auth);
-
-        function updateButtonUI(present) {
-            if (present) {
-                presenceBtn.innerText = "Je quitte le terrain";
-                presenceBtn.style.background = "#e74c3c";
-            } else {
-                presenceBtn.innerText = "Signaler ma présence";
-                presenceBtn.style.background = "#3498db";
-            }
-        }
-
-        presenceBtn.onclick = async () => {
-            if (!currentUser) return;
-            if (!currentUser.displayName) {
-                const actingName = prompt("Veuillez saisir votre Prénom :");
-                if (!actingName) return;
-                try {
-                    await updateProfile(currentUser, { displayName: actingName });
-                    userDisplayName.innerText = actingName;
-                } catch (err) { console.error("Erreur profil:", err); }
-            }
-            const userRef = ref(db, 'presence/' + currentUser.uid);
-            if (!amIPresent) {
-                set(userRef, { name: currentUser.displayName, timestamp: Date.now() })
-                    .then(() => { amIPresent = true; updateButtonUI(true); });
-            } else {
-                remove(userRef).then(() => { amIPresent = false; updateButtonUI(false); });
-            }
-        };
-
-        mowingBtn.onclick = () => {
-            if (!currentUser) return;
-            const mowingRef = ref(db, 'status/mowing');
-            const logRef = ref(db, 'mowing_logs');
-            const userName = currentUser.displayName || currentUser.email;
-            
-            if (!isMowing) {
-                set(mowingRef, { active: true, by: userName, timestamp: Date.now() });
-                push(logRef, { action: 'Début', by: userName, timestamp: Date.now() });
-            } else {
-                set(mowingRef, { active: false, timestamp: Date.now() });
-                push(logRef, { action: 'Fin', by: userName, timestamp: Date.now() });
-            }
-        };
-
-        async function getWeather() {
-            const apiKey = "24f6a9d02f6b203305d4609786f8b512";
-            const city = "Thierville-sur-Meuse";
-            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&lang=fr&appid=${apiKey}`;
-            try {
-                const response = await fetch(url);
-                const data = await response.json();
-                document.getElementById('weather-loading').style.display = 'none';
-                document.getElementById('weather-content').style.display = 'flex';
-                document.getElementById('weather-temp').innerText = Math.round(data.main.temp) + "°C";
-                const windKmH = Math.round(data.wind.speed * 3.6);
-                document.getElementById('weather-wind').innerText = windKmH + " km/h";
-                
-                const iconCode = data.weather[0].icon;
-                document.getElementById('weather-icon').innerHTML = `<img src="https://openweathermap.org/img/wn/${iconCode}.png" alt="météo">`;
-                const statusBadge = document.getElementById('flight-status');
-                if (windKmH < 20) { statusBadge.innerText = "✅ Conditions Idéales"; statusBadge.style.background = "#27ae60"; }
-                else if (windKmH < 40) { statusBadge.innerText = "⚠️ Vent soutenu"; statusBadge.style.background = "#f39c12"; }
-                else { statusBadge.innerText = "🚩 Trop de vent !"; statusBadge.style.background = "#e74c3c"; }
-                
-                const windsock = document.getElementById('windsock');
-                if (windKmH === 0) windsock.style.animation = "none";
-                else if (windKmH < 20) windsock.style.animation = "wave 2s ease-in-out infinite";
-                else if (windKmH < 40) windsock.style.animation = "wave 0.8s ease-in-out infinite";
-                else windsock.style.animation = "wave 0.3s ease-in-out infinite";
-            } catch (error) { console.error("Erreur météo:", error); }
-        }
-        getWeather();
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then((reg) => console.log('✅ SW prêt.'))
-                    .catch((err) => console.error('❌ Échec SW :', err));
-            });
-        }
-    </script>
+    }
+</script>
 </body>
 </html>

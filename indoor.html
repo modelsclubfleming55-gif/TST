@@ -37,6 +37,27 @@
         #status.info { display:block; background:#eaf4fd; color:#1a5d96; }
         footer { text-align:center; font-size:.85rem; color:#778; padding:10px 16px 30px; }
         footer a { color:var(--primary); }
+        .bar { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:3px; touch-action:pan-y; user-select:none; -webkit-user-select:none; margin-top:4px; }
+        .bar .cell { height:60px; padding:0; border:none; border-radius:6px; cursor:pointer; background:#eef2f6; }
+        .bar .cell.t1 { background:#dcebf7; }
+        .bar .cell.t2 { background:#b9d4ee; }
+        .bar .cell.on { background:var(--primary); border-radius:0; }
+        .bar .cell.on.first { border-radius:10px 0 0 10px; }
+        .bar .cell.on.last { border-radius:0 10px 10px 0; }
+        .bar .cell.on.first.last { border-radius:10px; }
+        .bar .cell:focus-visible { outline:3px solid var(--dark); outline-offset:1px; }
+        .ticks { display:flex; justify-content:space-between; font-size:.75rem; color:#667; margin-top:6px; }
+        .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:.75rem; color:#667; margin-top:6px; }
+        .legend span { display:inline-flex; align-items:center; gap:6px; }
+        .legend .sw { width:14px; height:14px; border-radius:4px; display:inline-block; }
+        .legend .sw.sel { background:var(--primary); }
+        .legend .sw.busy { background:#b9d4ee; }
+        .summary { font-weight:bold; font-size:1rem; margin:12px 0; }
+        .actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+        .actions .btn { flex:1 1 200px; width:auto; }
+        .actions .btn.narrow { flex:0 1 auto; padding:14px 20px; }
+        .actions [hidden] { display:none !important; }
+        .chip { min-height:44px; padding:0 16px; border-radius:22px; border:1px solid #a9b7c5; background:#fff; color:var(--text); font-size:.9rem; font-weight:bold; cursor:pointer; flex:0 0 auto; }
     </style>
 </head>
 <body>
@@ -57,6 +78,8 @@
             </label>
             <p class="hint">Cochez cette case avant de vous inscrire si vous pouvez ouvrir la salle.</p>
         </div>
+
+        <div id="notif-box"></div>
 
         <div id="days"></div>
     </main>
@@ -90,6 +113,18 @@
         const daysEl = document.getElementById('days');
 
         let uid = null;
+
+        // Les notifications sont facultatives : si le fichier est absent, les inscriptions fonctionnent quand même.
+        let notifications = { start() {}, stop() {} };
+        import('./notifications.js').then((m) => {
+            notifications = m.initNotifications({
+                db, ref, onValue,
+                getUid: () => uid,
+                getName: () => nameInput.value.trim(),
+                container: document.getElementById('notif-box')
+            });
+            if (uid) notifications.start();
+        }).catch((err) => console.error('Notifications indisponibles :', err));
         let flights = null;
         let clubEvents = {};
         let listening = false;
@@ -131,31 +166,106 @@
             return s.charAt(0).toUpperCase() + s.slice(1);
         }
 
-        async function toggle(dateKey, register, btn) {
-            if (!uid) return;
-            const path = ref(db, `indoor_flights/${dateKey}/${uid}`);
-            if (register) {
-                const name = nameInput.value.trim();
-                if (!name) {
-                    alert('Merci de saisir votre prénom avant de vous inscrire.');
-                    nameInput.focus();
-                    return;
-                }
-                btn.disabled = true;
-                try {
-                    await set(path, { name, hasKey: keysInput.checked, timestamp: Date.now() });
-                } catch (err) {
-                    alert("Inscription impossible : " + err.message);
-                    btn.disabled = false;
-                }
-            } else {
-                btn.disabled = true;
-                try { await remove(path); }
-                catch (err) { alert("Désinscription impossible : " + err.message); btn.disabled = false; }
+        // ===== Créneaux par demi-heure, de 14h à 18h =====
+        const SLOTS = 8;
+        const fmt = (i) => (14 + Math.floor(i / 2)) + 'h' + (i % 2 ? '30' : '');
+        const to24 = (i) => String(14 + Math.floor(i / 2)).padStart(2, '0') + ':' + (i % 2 ? '30' : '00');
+        const fromStr = (s) => { const p = String(s).split(':').map(Number); return Math.round(((p[0] - 14) * 60 + (p[1] || 0)) / 30); };
+        const durText = (a, b) => { const min = (b - a + 1) * 30, h = Math.floor(min / 60), m = min % 60; return h ? (h + ' h' + (m ? ' ' + m : '')) : (m + ' min'); };
+
+        // Une inscription sans horaires (ancienne version) compte pour 14h-18h.
+        function rangeOf(info) {
+            if (info && info.start && info.end) {
+                const a = fromStr(info.start), b = fromStr(info.end) - 1;
+                if (Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b <= SLOTS - 1 && b >= a) return { a, b };
             }
+            return { a: 0, b: SLOTS - 1 };
+        }
+        function lastRange() {
+            try {
+                const r = JSON.parse(localStorage.getItem('indoorRange'));
+                if (r && r.a >= 0 && r.b <= SLOTS - 1 && r.b >= r.a) return r;
+            } catch (e) {}
+            return { a: 0, b: SLOTS - 1 };
+        }
+        function saveRange(r) { try { localStorage.setItem('indoorRange', JSON.stringify(r)); } catch (e) {} }
+
+        const selections = {};          // choix en cours pour chaque jour : { a, b }
+        let dragging = false, pendingRender = false;
+
+        async function registerIndoor(dateKey, sel, btn) {
+            if (!uid) return;
+            const name = nameInput.value.trim();
+            if (!name) {
+                alert('Merci de saisir votre prénom avant de vous inscrire.');
+                nameInput.focus();
+                return;
+            }
+            saveRange(sel);
+            btn.disabled = true;
+            try {
+                await set(ref(db, `indoor_flights/${dateKey}/${uid}`), {
+                    name, hasKey: keysInput.checked, start: to24(sel.a), end: to24(sel.b + 1), timestamp: Date.now()
+                });
+            } catch (err) {
+                alert("Inscription impossible : " + err.message);
+            }
+            btn.disabled = false;
+        }
+        async function unregisterIndoor(dateKey, btn) {
+            if (!uid) return;
+            btn.disabled = true;
+            try { await remove(ref(db, `indoor_flights/${dateKey}/${uid}`)); }
+            catch (err) { alert("Désinscription impossible : " + err.message); }
+            btn.disabled = false;
+        }
+
+        // Glisser sur la barre (souris ou doigt) ou toucher le début puis la fin.
+        function attachBar(bar, key, paint) {
+            const cells = Array.from(bar.children);
+            let drag = null;
+            const idxAt = (e) => {
+                const r = bar.getBoundingClientRect();
+                return Math.max(0, Math.min(SLOTS - 1, Math.floor((e.clientX - r.left) / r.width * SLOTS)));
+            };
+            bar.addEventListener('pointerdown', (e) => {
+                if (e.button) return;
+                const i = idxAt(e), cur = selections[key];
+                drag = { from: i, moved: false, prev: cur.a === cur.b ? cur.a : null };
+                dragging = true;
+                try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+                selections[key] = { a: i, b: i };
+                paint();
+            });
+            bar.addEventListener('pointermove', (e) => {
+                if (!drag) return;
+                const i = idxAt(e);
+                if (i !== drag.from) drag.moved = true;
+                if (drag.moved) { selections[key] = { a: Math.min(drag.from, i), b: Math.max(drag.from, i) }; paint(); }
+            });
+            const end = () => {
+                if (!drag) return;
+                if (!drag.moved && drag.prev !== null && drag.prev !== drag.from) {
+                    selections[key] = { a: Math.min(drag.prev, drag.from), b: Math.max(drag.prev, drag.from) };
+                    paint();
+                }
+                drag = null;
+                dragging = false;
+                if (pendingRender) { pendingRender = false; render(); }
+            };
+            bar.addEventListener('pointerup', end);
+            bar.addEventListener('pointercancel', end);
+            // Clavier : Entrée ou Espace sur une case
+            cells.forEach((c, i) => c.addEventListener('click', (e) => {
+                if (e.detail !== 0) return;
+                const cur = selections[key];
+                selections[key] = (cur.a === cur.b && cur.a !== i) ? { a: Math.min(cur.a, i), b: Math.max(cur.a, i) } : { a: i, b: i };
+                paint();
+            }));
         }
 
         function render() {
+            if (dragging) { pendingRender = true; return; }
             daysEl.innerHTML = '';
             getNextWeekends().forEach(date => {
                 const key = iso(date);
@@ -163,7 +273,8 @@
                 const blocked = events.find(e => e.date === key && e.type === 'unavailable');
                 const interclub = events.find(e => e.date === key && e.type === 'interclub');
                 const entries = flights && flights[key] ? Object.entries(flights[key]) : [];
-                const mine = entries.some(([id]) => id === uid);
+                const myEntry = entries.find(([id]) => id === uid);
+                const mine = !!myEntry;
 
                 const card = document.createElement('div');
                 card.className = 'day' + (blocked ? ' blocked' : '');
@@ -179,6 +290,7 @@
 
                 const badges = document.createElement('div');
                 badges.className = 'badges';
+                const counts = new Array(SLOTS).fill(0);
                 if (blocked) {
                     const w = document.createElement('span');
                     w.className = 'warn';
@@ -186,9 +298,11 @@
                     badges.appendChild(w);
                 } else if (entries.length) {
                     entries.forEach(([id, info]) => {
+                        const r = rangeOf(info);
+                        for (let i = r.a; i <= r.b; i++) counts[i]++;
                         const b = document.createElement('span');
                         b.className = 'badge ' + (info.hasKey ? 'green' : 'orange');
-                        b.textContent = info.name + (info.hasKey ? ' 🔑' : '');
+                        b.textContent = info.name + (id === uid ? ' (vous)' : '') + (info.hasKey ? ' 🔑' : '') + ' · ' + fmt(r.a) + '–' + fmt(r.b + 1);
                         badges.appendChild(b);
                     });
                 } else {
@@ -206,12 +320,72 @@
                 card.appendChild(badges);
 
                 if (!blocked && uid) {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'btn' + (mine ? ' out' : '');
-                    btn.textContent = mine ? 'Se désinscrire' : "S'inscrire";
-                    btn.addEventListener('click', () => toggle(key, !mine, btn));
-                    card.appendChild(btn);
+                    if (!selections[key]) selections[key] = mine ? rangeOf(myEntry[1]) : lastRange();
+
+                    const bar = document.createElement('div');
+                    bar.className = 'bar';
+                    bar.setAttribute('role', 'group');
+                    bar.setAttribute('aria-label', 'Choisir vos heures le ' + labelFR(date));
+                    for (let i = 0; i < SLOTS; i++) {
+                        const c = document.createElement('button');
+                        c.type = 'button';
+                        c.className = 'cell t' + Math.min(counts[i], 2);
+                        c.setAttribute('aria-label', fmt(i) + ' à ' + fmt(i + 1));
+                        bar.appendChild(c);
+                    }
+                    card.appendChild(bar);
+
+                    const ticks = document.createElement('div');
+                    ticks.className = 'ticks';
+                    ['14h', '15h', '16h', '17h', '18h'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; ticks.appendChild(s); });
+                    card.appendChild(ticks);
+
+                    const legend = document.createElement('div');
+                    legend.className = 'legend';
+                    legend.innerHTML = '<span><i class="sw sel"></i>Vos heures</span><span><i class="sw busy"></i>Déjà du monde</span>';
+                    card.appendChild(legend);
+
+                    const summary = document.createElement('div');
+                    summary.className = 'summary';
+                    card.appendChild(summary);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'actions';
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'chip';
+                    chip.textContent = "Tout l'après-midi";
+                    const regBtn = document.createElement('button');
+                    regBtn.type = 'button';
+                    regBtn.className = 'btn';
+                    const unBtn = document.createElement('button');
+                    unBtn.type = 'button';
+                    unBtn.className = 'btn out narrow';
+                    unBtn.textContent = 'Se désinscrire';
+                    unBtn.hidden = !mine;
+                    actions.appendChild(chip);
+                    actions.appendChild(regBtn);
+                    actions.appendChild(unBtn);
+                    card.appendChild(actions);
+
+                    const cells = Array.from(bar.children);
+                    const paint = () => {
+                        const s = selections[key];
+                        cells.forEach((c, i) => {
+                            const on = i >= s.a && i <= s.b;
+                            c.classList.toggle('on', on);
+                            c.classList.toggle('first', on && i === s.a);
+                            c.classList.toggle('last', on && i === s.b);
+                            c.setAttribute('aria-pressed', String(on));
+                        });
+                        summary.textContent = 'Vous serez là de ' + fmt(s.a) + ' à ' + fmt(s.b + 1) + ' (' + durText(s.a, s.b) + ')';
+                        regBtn.textContent = (mine ? 'Mettre à jour : ' : "S'inscrire de ") + fmt(s.a) + ' à ' + fmt(s.b + 1);
+                    };
+                    attachBar(bar, key, paint);
+                    chip.addEventListener('click', () => { selections[key] = { a: 0, b: SLOTS - 1 }; paint(); });
+                    regBtn.addEventListener('click', () => registerIndoor(key, selections[key], regBtn));
+                    unBtn.addEventListener('click', () => unregisterIndoor(key, unBtn));
+                    paint();
                 }
                 daysEl.appendChild(card);
             });
@@ -228,8 +402,14 @@
 
         // Connexion anonyme automatique : aucun identifiant à saisir
         onAuthStateChanged(auth, user => {
-            if (user) { uid = user.uid; startListening(); render(); }
+            if (user) { uid = user.uid; startListening(); notifications.start(); render(); }
         });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => console.error('SW :', err));
+            });
+        }
         signInAnonymously(auth).catch(err => {
             const msg = err.code === 'auth/operation-not-allowed'
                 ? "La connexion anonyme n'est pas activée dans Firebase (voir les instructions de l'administrateur)."

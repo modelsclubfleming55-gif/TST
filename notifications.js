@@ -32,6 +32,16 @@ function isoDate(d) {
     return `${d.getFullYear()}-${m}-${dd}`;
 }
 
+
+// '15:00' -> '15h', '16:30' -> '16h30'
+function hourText(t) {
+    const p = String(t).split(':');
+    return Number(p[0]) + 'h' + (p[1] && p[1] !== '00' ? p[1] : '');
+}
+function rangeText(info) {
+    return (info && info.start && info.end) ? ', ' + hourText(info.start) + ' à ' + hourText(info.end) : '';
+}
+
 function labelFR(dateKey) {
     const [y, m, d] = dateKey.split('-').map(Number);
     return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -185,7 +195,7 @@ export function initNotifications({ db, ref, onValue, getUid, getName, container
                 Object.entries(flat).forEach(([k, info]) => {
                     const [date, uid] = k.split('|');
                     if (!prevFlat[k] && uid !== myUid()) {
-                        show('🏟️ Nouvelle inscription indoor', `${info.name || 'Un membre'} s'inscrit : ${labelFR(date)}.`, 'indoor-' + k);
+                        show('🏟️ Nouvelle inscription indoor', `${info.name || 'Un membre'} s'inscrit : ${labelFR(date)}${rangeText(info)}.`, 'indoor-' + k);
                     }
                 });
                 Object.entries(prevFlat).forEach(([k, info]) => {

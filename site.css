@@ -54,6 +54,7 @@ img { max-width: 100%; display: block; }
 .site-header .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
 .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; }
 .brand .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--sky); display: flex; align-items: center; justify-content: center; flex: none; }
+.brand .logo { height: 44px; width: auto; border-radius: 8px; background: #fff; padding: 2px; flex: none; }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 14px; }
 .site-nav a { color: #C5D2DE; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .site-nav a.cta { background: var(--sky); color: #08202F; font-weight: 700; padding: 0 18px; border-radius: 22px; }

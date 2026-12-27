@@ -1,5 +1,5 @@
 // Nom du cache (incrémentez v1, v2, etc. lors de modifications majeures)
-const CACHE_NAME = 'aero-club-v14';
+const CACHE_NAME = 'aero-club-v15';
 
 // Liste des fichiers à mettre en cache pour le mode hors-ligne
 const ASSETS_TO_CACHE = [
@@ -7,13 +7,14 @@ const ASSETS_TO_CACHE = [
     './index.html',
     './site.css',
     './membres.html',
+    './indoor.html',
     './notifications.js',
     './style.css',
     './manifest.json',
     './images/logo.jpg',
     './images/icon-192.png',
     './images/icon-512.png',
-    './images/ecolage.jpg',
+    './images/ecolage.png',
     './images/entraide.jpg',
     './images/sallegri.jpg',
     './images/sallevannier.jpg',
@@ -38,7 +39,10 @@ self.addEventListener('install', (event) => {
         caches.open(CACHE_NAME)
             .then((cache) => {
                 console.log('Service Worker: Mise en cache des fichiers statiques');
-                return cache.addAll(ASSETS_TO_CACHE);
+                // Un fichier manquant ne doit pas faire échouer toute l'installation
+                return Promise.all(ASSETS_TO_CACHE.map((url) =>
+                    cache.add(url).catch((err) => console.warn('Service Worker: non mis en cache', url, err))
+                ));
             })
     );
 });

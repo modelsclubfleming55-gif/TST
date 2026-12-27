@@ -138,6 +138,22 @@
         .dayc-actions [hidden] { display: none !important; }
         .chip { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #A9B7C5; background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
 
+        /* ---- Une ligne par inscrit ---- */
+        .dayc .who { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+        .prow .ptop { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 3px; }
+        .prow .pname { font-weight: 600; }
+        .prow .ptime { color: var(--muted); white-space: nowrap; }
+        .pbar { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; height: 14px; }
+        .pbar i { background: #EEF2F6; border-radius: 4px; display: block; }
+        .pbar i.on { background: #4A90D9; border-radius: 0; }
+        .pbar i.on.first { border-radius: 7px 0 0 7px; }
+        .pbar i.on.last { border-radius: 0 7px 7px 0; }
+        .pbar i.on.first.last { border-radius: 7px; }
+        .prow.key .pbar i.on { background: #2E9E5E; }
+        .prow.me .pbar i.on { background: var(--navy); }
+        .legend .sw.m { background: #4A90D9; }
+        .legend .sw.k { background: #2E9E5E; }
+
         @media (max-width: 900px) {
             .app-grid { grid-template-columns: minmax(0, 1fr); }
             body[data-season] #card-indoor, body[data-season] #card-terrain { grid-column: span 1; }
@@ -428,6 +444,7 @@
     }
     function saveRange(r) { try { localStorage.setItem('indoorRange', JSON.stringify(r)); } catch (e) {} }
 
+    const touched = {};             // jours où l'utilisateur a modifié lui-même la sélection
     const selections = {};          // choix en cours pour chaque jour : { a, b } (indices de demi-heures)
     let dragging = false, pendingRender = false;
 
@@ -458,6 +475,7 @@
         };
         bar.addEventListener('pointerdown', (e) => {
             if (e.button) return;
+            touched[key] = true;
             const i = idxAt(e), cur = selections[key];
             drag = { from: i, moved: false, prev: cur.a === cur.b ? cur.a : null };
             dragging = true;
@@ -486,6 +504,7 @@
         // Clavier : Entrée ou Espace sur une case
         cells.forEach((c, i) => c.addEventListener('click', (e) => {
             if (e.detail !== 0) return;
+            touched[key] = true;
             const cur = selections[key];
             selections[key] = (cur.a === cur.b && cur.a !== i) ? { a: Math.min(cur.a, i), b: Math.max(cur.a, i) } : { a: i, b: i };
             paint();
@@ -547,11 +566,29 @@
             entries.forEach(([uid, info]) => {
                 const r = rangeOf(info);
                 for (let i = r.a; i <= r.b; i++) counts[i]++;
-                const s = document.createElement('span');
                 const me = currentUser && uid === currentUser.uid;
-                s.className = 'badge' + (info.hasKey ? ' key' : '') + (me ? ' me' : '');
-                s.textContent = info.name + (me ? ' (vous)' : '') + (info.hasKey ? ' 🔑' : '') + ' · ' + fmt(r.a) + '–' + fmt(r.b + 1);
-                who.appendChild(s);
+                const row = document.createElement('div');
+                row.className = 'prow' + (info.hasKey ? ' key' : '') + (me ? ' me' : '');
+                const top = document.createElement('div');
+                top.className = 'ptop';
+                const nm = document.createElement('span');
+                nm.className = 'pname';
+                nm.textContent = info.name + (me ? ' (vous)' : '') + (info.hasKey ? ' 🔑' : '');
+                const tm = document.createElement('span');
+                tm.className = 'ptime';
+                tm.textContent = fmt(r.a) + '–' + fmt(r.b + 1);
+                top.appendChild(nm);
+                top.appendChild(tm);
+                const pb = document.createElement('div');
+                pb.className = 'pbar';
+                for (let i = 0; i < SLOTS; i++) {
+                    const c = document.createElement('i');
+                    if (i >= r.a && i <= r.b) c.className = 'on' + (i === r.a ? ' first' : '') + (i === r.b ? ' last' : '');
+                    pb.appendChild(c);
+                }
+                row.appendChild(top);
+                row.appendChild(pb);
+                who.appendChild(row);
             });
             if (!entries.length) {
                 const n = document.createElement('span');
@@ -568,7 +605,7 @@
             card.appendChild(who);
 
             // Barre de sélection
-            if (!selections[key]) selections[key] = mine ? rangeOf(myEntry[1]) : lastRange();
+            if (!selections[key] || !touched[key]) selections[key] = mine ? rangeOf(myEntry[1]) : lastRange();
 
             const bar = document.createElement('div');
             bar.className = 'bar';
@@ -577,7 +614,7 @@
             for (let i = 0; i < SLOTS; i++) {
                 const c = document.createElement('button');
                 c.type = 'button';
-                c.className = 'cell t' + Math.min(counts[i], 2);
+                c.className = 'cell';
                 c.setAttribute('aria-label', fmt(i) + ' à ' + fmt(i + 1));
                 bar.appendChild(c);
             }
@@ -590,7 +627,7 @@
 
             const legend = document.createElement('div');
             legend.className = 'legend';
-            legend.innerHTML = '<span><i class="sw sel"></i>Vos heures</span><span><i class="sw busy"></i>Déjà du monde</span>';
+            legend.innerHTML = '<span><i class="sw sel"></i>Vos heures</span><span><i class="sw m"></i>Membre</span><span><i class="sw k"></i>Clés de la salle</span>';
             card.appendChild(legend);
 
             const summary = document.createElement('div');
@@ -630,7 +667,7 @@
                 regBtn.textContent = (mine ? 'Mettre à jour : ' : "S'inscrire de ") + fmt(s.a) + ' à ' + fmt(s.b + 1);
             };
             attachBar(bar, key, paint);
-            chip.addEventListener('click', () => { selections[key] = { a: 0, b: SLOTS - 1 }; paint(); });
+            chip.addEventListener('click', () => { touched[key] = true; selections[key] = { a: 0, b: SLOTS - 1 }; paint(); });
             regBtn.addEventListener('click', () => registerIndoor(key, selections[key]));
             unBtn.addEventListener('click', () => unregisterIndoor(key));
             paint();

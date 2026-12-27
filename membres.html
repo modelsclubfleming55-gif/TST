@@ -62,6 +62,9 @@
         body[data-season="indoor"] #card-terrain #presence-btn:not(.out) { background: var(--sky); color: #08202F; }
         body[data-season="indoor"] #card-terrain .status-row { background: var(--navy-2); }
 
+        /* En saison indoor, tout le bloc terrain (météo, piste, présence, tonte) est masqué */
+        body[data-season="indoor"] #card-terrain { display: none; }
+
         .muted { color: var(--muted); }
         .weather-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 14px; }
         .temp { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; }
@@ -149,8 +152,8 @@
         .pbar i.on.first { border-radius: 7px 0 0 7px; }
         .pbar i.on.last { border-radius: 0 7px 7px 0; }
         .pbar i.on.first.last { border-radius: 7px; }
-        .prow.key .pbar i.on { background: #2E9E5E; }
         .prow.me .pbar i.on { background: var(--navy); }
+        .prow.key .pbar i.on { background: #2E9E5E; }  /* les clés restent vertes, même pour soi */
         .legend .sw.m { background: #4A90D9; }
         .legend .sw.k { background: #2E9E5E; }
 
